@@ -1,0 +1,158 @@
+{
+  "info": {
+    "_postman_id": "950e24d6-962b-43c0-8893-39c250c27418",
+    "name": "PulseWorks Task CRUD",
+    "description": "Run the requests in order. Create stores the new task ID for the remaining requests.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "1. Create task",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Task created', function () {",
+              "  pm.response.to.have.status(201);",
+              "  const task = pm.response.json();",
+              "  pm.expect(task._id).to.be.a('string');",
+              "  pm.collectionVariables.set('taskId', task._id);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Prepare weekly report\",\n  \"assignedTo\": \"Alex Morgan\",\n  \"priority\": \"Medium\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{baseUrl}}"
+      }
+    },
+    {
+      "name": "2. List tasks",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Task list returned', function () {",
+              "  pm.response.to.have.status(200);",
+              "  pm.expect(pm.response.json()).to.be.an('array');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}"
+      }
+    },
+    {
+      "name": "3. Get task by ID",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Task returned by ID', function () {",
+              "  pm.response.to.have.status(200);",
+              "  pm.expect(pm.response.json()._id).to.eql(pm.collectionVariables.get('taskId'));",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/{{taskId}}"
+      }
+    },
+    {
+      "name": "4. Update task",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Task updated', function () {",
+              "  pm.response.to.have.status(200);",
+              "  pm.expect(pm.response.json().title).to.eql('Submit weekly report');",
+              "  pm.expect(pm.response.json().status).to.eql('In Progress');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Submit weekly report\",\n  \"priority\": \"High\",\n  \"status\": \"In Progress\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{baseUrl}}/{{taskId}}"
+      }
+    },
+    {
+      "name": "5. Delete task",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Task deleted', function () {",
+              "  pm.response.to.have.status(200);",
+              "});",
+              "pm.collectionVariables.unset('taskId');"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "url": "{{baseUrl}}/{{taskId}}"
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000/api/tasks"
+    },
+    {
+      "key": "taskId",
+      "value": ""
+    }
+  ]
+}
