@@ -5,6 +5,16 @@
     "description": "Run the requests in order. Create stores the new employee ID for the remaining requests.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
   "item": [
     {
       "name": "1. Create employee",
@@ -151,6 +161,10 @@
     },
     {
       "key": "employeeId",
+      "value": ""
+    },
+    {
+      "key": "token",
       "value": ""
     }
   ]

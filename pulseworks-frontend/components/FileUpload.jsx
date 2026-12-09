@@ -4,43 +4,79 @@ import { useForm } from "react-hook-form";
 import api from "../config/api";
 
 const getFileUrl = (url) => (url ? new URL(url, api.defaults.baseURL).href : "");
+const getFileObjectUrl = async (url) => {
+  if (!url) {
+    return "";
+  }
+
+  const response = await api.get(getFileUrl(url), { responseType: "blob" });
+  return URL.createObjectURL(response.data);
+};
 
 function FileUpload() {
   const [uploadedImage, setUploadedImage] = useState("");
   const [uploadedFiles, setUploadedFiles] = useState([]);
   const [isLoadingHistory, setIsLoadingHistory] = useState(true);
   const [historyError, setHistoryError] = useState("");
+  const [selectedFileName, setSelectedFileName] = useState("");
+  const [fileObjectUrls] = useState(() => new Set());
 
   const {
     register,
     handleSubmit,
     reset,
-    watch,
     formState: { errors, isSubmitting },
   } = useForm();
 
-  const selectedFile = watch("file");
-
   useEffect(() => {
     let isActive = true;
+    const objectUrls = fileObjectUrls;
+
+    const revokeObjectUrls = (files) => {
+      files.forEach((file) => {
+        if (file.url) {
+          URL.revokeObjectURL(file.url);
+          objectUrls.delete(file.url);
+        }
+      });
+    };
 
     api
       .get("/upload")
-      .then((response) => {
+      .then(async (response) => {
         if (!isActive) {
           return;
         }
 
         const files = Array.isArray(response.data) ? response.data : [];
-        setUploadedFiles(
-          files.map((file) => ({
-            filename: file.filename,
-            name: file.originalname,
-            url: getFileUrl(file.url),
-            type: file.type || "",
-          }))
-        );
-        const latestImage = files.find((file) =>
+        const filesWithUrls = [];
+        try {
+          for (const file of files) {
+            const url = await getFileObjectUrl(file.url);
+            if (!isActive) {
+              if (url) {
+                URL.revokeObjectURL(url);
+              }
+              revokeObjectUrls(filesWithUrls);
+              return;
+            }
+            if (url) {
+              objectUrls.add(url);
+            }
+            filesWithUrls.push({
+              filename: file.filename,
+              name: file.originalname,
+              url,
+              type: file.type || "",
+            });
+          }
+        } catch (error) {
+          revokeObjectUrls(filesWithUrls);
+          throw error;
+        }
+
+        setUploadedFiles(filesWithUrls);
+        const latestImage = filesWithUrls.find((file) =>
           file.type?.startsWith("image/")
         );
         setUploadedImage(latestImage?.url || "");
@@ -61,8 +97,10 @@ function FileUpload() {
 
     return () => {
       isActive = false;
+      objectUrls.forEach((url) => URL.revokeObjectURL(url));
+      objectUrls.clear();
     };
-  }, []);
+  }, [fileObjectUrls]);
 
   const onSubmit = async (data) => {
     const originalName = data.file[0].name;
@@ -70,26 +108,9 @@ function FileUpload() {
     const formData = new FormData();
     formData.append("file", data.file[0]);
 
+    let response;
     try {
-      const response = await api.post("/upload", formData);
-
-      alert(response.data.message || "File uploaded successfully!");
-
-      const file = response.data.file;
-
-      setUploadedImage(fileType.startsWith("image/") ? file?.url || "" : "");
-      setHistoryError("");
-      setUploadedFiles((previous) => [
-        {
-          filename: file?.filename,
-          name: file?.originalname || file?.name || originalName,
-          url: getFileUrl(file?.url),
-          type: file?.type || fileType,
-        },
-        ...previous,
-      ]);
-
-      reset();
+      response = await api.post("/upload", formData);
     } catch (error) {
       console.error("Upload Error:", error);
       const message =
@@ -98,7 +119,40 @@ function FileUpload() {
           ? "Unable to reach the backend at http://localhost:3000. Please start the backend and try again."
           : "File upload failed");
       alert(message);
+      return;
     }
+
+    const file = response.data.file;
+    let fileUrl = "";
+    try {
+      fileUrl = await getFileObjectUrl(file?.url);
+      if (fileUrl) {
+        fileObjectUrls.add(fileUrl);
+      }
+    } catch (error) {
+      console.error("Uploaded file preview error:", error);
+    }
+
+    alert(
+      fileUrl
+        ? response.data.message || "File uploaded successfully!"
+        : "File uploaded successfully, but its preview could not be loaded."
+    );
+
+    setUploadedImage(fileType.startsWith("image/") ? fileUrl : "");
+    setHistoryError("");
+    setUploadedFiles((previous) => [
+      {
+        filename: file?.filename,
+        name: file?.originalname || file?.name || originalName,
+        url: fileUrl,
+        type: file?.type || fileType,
+      },
+      ...previous,
+    ]);
+
+    reset();
+    setSelectedFileName("");
   };
 
   return (
@@ -123,6 +177,8 @@ function FileUpload() {
               type="file"
               accept=".jpg,.jpeg,.png,.pdf"
               {...register("file", {
+                onChange: (event) =>
+                  setSelectedFileName(event.target.files?.[0]?.name || ""),
                 required: "Please select a file",
                 validate: {
                   fileSize: (files) =>
@@ -137,9 +193,9 @@ function FileUpload() {
             />
           </label>
 
-          {selectedFile?.[0] && (
+          {selectedFileName && (
             <p className="selected-file">
-              Selected: {selectedFile[0].name}
+              Selected: {selectedFileName}
             </p>
           )}
 

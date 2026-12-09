@@ -12,6 +12,18 @@ const taskSchema = new mongoose.Schema(
       required: true,
       trim: true,
     },
+    assignedUser: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "User",
+      default: null,
+      index: true,
+    },
+    createdBy: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "User",
+      default: null,
+      immutable: true,
+    },
     priority: {
       type: String,
       enum: ["Low", "Medium", "High"],

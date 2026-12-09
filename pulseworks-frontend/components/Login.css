@@ -1,0 +1,158 @@
+.login-page {
+  display: grid;
+  min-height: 100vh;
+  place-items: center;
+  padding: 24px;
+  background:
+    radial-gradient(circle at 15% 15%, rgb(117 79 219 / 18%), transparent 34%),
+    #0b1020;
+  color: #f1f3fa;
+}
+
+.login-card {
+  width: min(100%, 430px);
+  padding: 38px;
+  border: 1px solid #28344c;
+  border-radius: 18px;
+  background: #151e32;
+  box-shadow: 0 24px 70px rgb(0 0 0 / 28%);
+}
+
+.login-brand {
+  margin-bottom: 42px;
+  font-size: 21px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+
+.login-brand span {
+  color: #d99779;
+}
+
+.login-eyebrow {
+  margin: 0 0 10px;
+  color: #a78bfa;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+}
+
+.login-card h1 {
+  margin: 0;
+  font-size: 29px;
+}
+
+.login-description,
+.login-footnote {
+  color: #aab3c9;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.login-description {
+  margin: 10px 0 27px;
+}
+
+.login-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.login-form label {
+  margin-top: 5px;
+  color: #c3ccdd;
+  font-size: 13px;
+}
+
+.login-form input {
+  width: 100%;
+  padding: 12px 13px;
+  border: 1px solid #34415d;
+  border-radius: 8px;
+  outline: none;
+  background: #0d1527;
+  color: #f1f3fa;
+}
+
+.login-form input:focus {
+  border-color: #9875f5;
+}
+
+.login-form button {
+  margin-top: 12px;
+  padding: 13px;
+  border: 0;
+  border-radius: 8px;
+  background: #754fdb;
+  color: #fff;
+  font-weight: 600;
+}
+
+.login-form button:hover:not(:disabled) {
+  background: #8968ed;
+}
+
+.login-form button:disabled {
+  cursor: wait;
+  opacity: 0.7;
+}
+
+.login-error {
+  margin: 5px 0 0;
+  color: #fda4af;
+  font-size: 13px;
+}
+
+.login-footnote {
+  margin: 23px 0 0;
+  font-size: 12px;
+  text-align: center;
+}
+
+@media (max-width: 480px) {
+  .login-card {
+    padding: 27px 22px;
+  }
+}
+
+.sidebar-bottom {
+  flex-wrap: wrap;
+}
+
+.profile-details {
+  flex: 1;
+  min-width: 0;
+}
+
+.profile-details strong {
+  overflow-wrap: anywhere;
+  font-size: 11px;
+}
+
+.logout-button {
+  width: 100%;
+  margin-top: 5px;
+  padding: 8px 10px;
+  border: 1px solid #34415d;
+  border-radius: 7px;
+  background: #182238;
+  color: #c3ccdd;
+  font-size: 12px;
+}
+
+.logout-button:hover:not(:disabled) {
+  border-color: #9875f5;
+  color: #fff;
+}
+
+.logout-button:disabled {
+  cursor: wait;
+  opacity: 0.7;
+}
+
+.topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}

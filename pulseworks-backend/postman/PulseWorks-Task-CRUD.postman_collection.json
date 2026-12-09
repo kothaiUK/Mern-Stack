@@ -2,8 +2,18 @@
   "info": {
     "_postman_id": "950e24d6-962b-43c0-8893-39c250c27418",
     "name": "PulseWorks Task CRUD",
-    "description": "Run the requests in order. Create stores the new task ID for the remaining requests.",
+    "description": "Sign in as an administrator and set assignedUserId to an active account ID. Run requests in order; Create stores the task ID for the remaining requests.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
   },
   "item": [
     {
@@ -34,7 +44,7 @@
         ],
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"title\": \"Prepare weekly report\",\n  \"assignedTo\": \"Alex Morgan\",\n  \"priority\": \"Medium\"\n}",
+          "raw": "{\n  \"title\": \"Prepare weekly report\",\n  \"assignedUser\": \"{{assignedUserId}}\",\n  \"priority\": \"Medium\"\n}",
           "options": {
             "raw": {
               "language": "json"
@@ -152,6 +162,14 @@
     },
     {
       "key": "taskId",
+      "value": ""
+    },
+    {
+      "key": "assignedUserId",
+      "value": ""
+    },
+    {
+      "key": "token",
       "value": ""
     }
   ]

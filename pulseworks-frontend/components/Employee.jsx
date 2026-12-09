@@ -1,5 +1,5 @@
 
-import React, { useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 import api from "../config/api";
 import { useForm } from "react-hook-form";
 
@@ -29,7 +29,30 @@ function Employee() {
   };
 
   useEffect(() => {
-    fetchEmployees();
+    let isActive = true;
+
+    api
+      .get("/employees")
+      .then((response) => {
+        if (isActive) {
+          setEmployees(Array.isArray(response.data) ? response.data : []);
+        }
+      })
+      .catch((error) => {
+        console.error("Fetch error:", error);
+        if (isActive) {
+          alert("Unable to fetch employees. Check your backend.");
+        }
+      })
+      .finally(() => {
+        if (isActive) {
+          setLoading(false);
+        }
+      });
+
+    return () => {
+      isActive = false;
+    };
   }, []);
 
   const saveEmployee = async (data) => {

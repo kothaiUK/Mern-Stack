@@ -4,26 +4,75 @@ const dotenv = require("dotenv");
 const cors = require("cors");
 const helmet = require("helmet");
 const path = require("path");
+const { createServer } = require("node:http");
 const multer = require("multer");
 const mongoose = require("mongoose");
 const connectDB = require("./config/dbConfig");
+const authenticateToken = require("./middleware/authenticateToken");
+const requireAdmin = require("./middleware/requireAdmin");
+
+dotenv.config({ path: path.resolve(__dirname, ".env") });
+
+const { getJwtSecret } = require("./config/authConfig");
+getJwtSecret();
+
 const employeeRoutes = require("./routes/employeeRoutes");
 const taskRoutes = require("./routes/taskRoutes");
 const dashboardRoutes = require("./routes/dashboardRoutes");
 const uploadRoutes = require("./routes/uploadRoutes");
-
-dotenv.config({ path: require("path").resolve(__dirname, ".env") });
+const authRoutes = require("./routes/authRoutes");
+const userRoutes = require("./routes/userRoutes");
+const aiRoutes = require("./routes/aiRoutes");
+const { attachRealtimeSockets } = require("./realtime/socketServer");
 
 const app = express();
+const httpServer = createServer(app);
+const allowedOrigins = (process.env.FRONTEND_ORIGINS || "http://localhost:5173")
+  .split(",")
+  .map((origin) => origin.trim())
+  .filter(Boolean);
 
-app.use(cors());
+app.use(
+  cors({
+    origin: (origin, callback) => {
+      if (!origin || allowedOrigins.includes(origin)) {
+        return callback(null, origin || false);
+      }
+      return callback(null, false);
+    },
+    credentials: true,
+  })
+);
+app.set("io", attachRealtimeSockets(httpServer, allowedOrigins));
 app.use(helmet());
 app.use(express.json());
-app.use("/uploads", express.static(path.resolve(__dirname, "uploads")));
-app.use("/api/employees", employeeRoutes);
-app.use("/api/tasks", taskRoutes);
-app.use("/api/dashboard", dashboardRoutes);
-app.use("/api/upload", uploadRoutes);
+
+const writeMethods = new Set(["POST", "PUT", "PATCH", "DELETE"]);
+app.use("/api", (req, res, next) => {
+  const origin = req.get("Origin");
+  if (writeMethods.has(req.method) && origin && !allowedOrigins.includes(origin)) {
+    return res.status(403).json({ message: "Request origin is not allowed" });
+  }
+  return next();
+});
+
+app.use("/api/auth", authRoutes);
+app.use("/api/ai", authenticateToken, aiRoutes);
+app.use("/api/users", authenticateToken, requireAdmin, userRoutes);
+app.use("/api/employees", authenticateToken, requireAdmin, employeeRoutes);
+app.use("/api/tasks", authenticateToken, taskRoutes);
+app.use("/api/dashboard", authenticateToken, requireAdmin, dashboardRoutes);
+app.use("/api/upload", authenticateToken, requireAdmin, uploadRoutes);
+app.use(
+  "/uploads",
+  authenticateToken,
+  requireAdmin,
+  (req, res, next) => {
+    res.setHeader("Cross-Origin-Resource-Policy", "same-site");
+    next();
+  },
+  express.static(path.resolve(__dirname, "uploads"))
+);
 
 app.get("/", (req, res) => {
   const isConnected = mongoose.connection.readyState === 1;
@@ -56,7 +105,7 @@ const PORT = process.env.PORT || 3000;
 const startServer = async () => {
   await connectDB();
 
-  app.listen(PORT, () => {
+  httpServer.listen(PORT, () => {
     console.log(`[Server] Listening at http://localhost:${PORT}`);
   });
 };

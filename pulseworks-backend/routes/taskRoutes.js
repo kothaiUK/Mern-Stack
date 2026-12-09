@@ -1,5 +1,6 @@
 const express = require("express");
 const router = express.Router();
+const requireAdmin = require("../middleware/requireAdmin");
 
 const {
   getTasks,
@@ -11,8 +12,8 @@ const {
 
 router.get("/", getTasks);
 router.get("/:id", getTaskById);
-router.post("/", createTask);
+router.post("/", requireAdmin, createTask);
 router.put("/:id", updateTask);
-router.delete("/:id", deleteTask);
+router.delete("/:id", requireAdmin, deleteTask);
 
 module.exports = router;

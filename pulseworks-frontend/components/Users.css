@@ -1,0 +1,192 @@
+.user-page {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.user-heading,
+.user-list-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 18px;
+}
+
+.user-heading h1 {
+  margin: 0 0 8px;
+  font-size: 25px;
+}
+
+.user-heading p,
+.user-card > p,
+.user-list-heading p {
+  margin: 0;
+  color: #98a3bb;
+  font-size: 14px;
+}
+
+.user-count {
+  padding: 11px 16px;
+  border: 1px solid #493775;
+  border-radius: 9px;
+  background: #29234b;
+  color: #c4b5fd;
+  white-space: nowrap;
+}
+
+.user-feedback {
+  margin: 0;
+  padding: 12px 15px;
+  border-radius: 8px;
+  font-size: 13px;
+}
+
+.user-error {
+  background: #482936;
+  color: #fda4af;
+}
+
+.user-success {
+  background: #193c35;
+  color: #6ee7b7;
+}
+
+.user-card {
+  padding: 24px;
+  border: 1px solid #28344c;
+  border-radius: 13px;
+  background: #151e32;
+}
+
+.user-card h2 {
+  margin: 0 0 8px;
+  font-size: 18px;
+}
+
+.user-form {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) auto;
+  gap: 14px;
+  align-items: end;
+  margin-top: 20px;
+}
+
+.user-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  color: #b8c1d5;
+  font-size: 13px;
+}
+
+.user-form input {
+  width: 100%;
+  padding: 11px 12px;
+  border: 1px solid #34415d;
+  border-radius: 8px;
+  outline: none;
+  background: #0d1527;
+  color: #fff;
+}
+
+.user-form input:focus {
+  border-color: #9875f5;
+}
+
+.user-form button,
+.user-status-button {
+  padding: 11px 14px;
+  border: 0;
+  border-radius: 7px;
+  background: #754fdb;
+  color: #fff;
+  white-space: nowrap;
+}
+
+.user-form button:disabled {
+  cursor: wait;
+  opacity: 0.7;
+}
+
+.user-password-hint {
+  display: block;
+  margin-top: 12px;
+  color: #8993aa;
+}
+
+.user-list-heading {
+  margin-bottom: 18px;
+}
+
+.user-table-wrapper {
+  overflow-x: auto;
+}
+
+.user-table {
+  width: 100%;
+  min-width: 640px;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.user-table th {
+  padding: 13px 10px;
+  border-bottom: 1px solid #303b53;
+  color: #8491ad;
+  font-size: 11px;
+  letter-spacing: 1px;
+}
+
+.user-table td {
+  padding: 14px 10px;
+  border-bottom: 1px solid #28344c;
+  color: #c3ccdd;
+  font-size: 13px;
+}
+
+.user-status {
+  display: inline-block;
+  padding: 5px 9px;
+  border-radius: 18px;
+  font-size: 11px;
+}
+
+.user-status.active {
+  background: #193c35;
+  color: #6ee7b7;
+}
+
+.user-status.inactive {
+  background: #482936;
+  color: #fda4af;
+}
+
+.user-status-button {
+  padding: 7px 10px;
+  font-size: 12px;
+}
+
+.user-protected-label {
+  color: #8993aa;
+  font-size: 12px;
+}
+
+@media (max-width: 850px) {
+  .user-form {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (max-width: 550px) {
+  .user-card {
+    padding: 17px;
+  }
+
+  .user-heading {
+    align-items: flex-start;
+  }
+
+  .user-form {
+    grid-template-columns: 1fr;
+  }
+}
