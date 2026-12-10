@@ -7,8 +7,11 @@ function Users() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [resettingUserId, setResettingUserId] = useState("");
+  const [resetPassword, setResetPassword] = useState("");
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
+  const [isResetting, setIsResetting] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
 
@@ -91,6 +94,27 @@ function Users() {
     } catch (requestError) {
       console.error("User status update error:", requestError);
       setError(requestError.response?.data?.message || "Unable to update user.");
+    }
+  };
+
+  const resetUserPassword = async (event, user) => {
+    event.preventDefault();
+    setIsResetting(true);
+    setError("");
+    setNotice("");
+
+    try {
+      await api.patch(`/users/${user._id}/password`, { password: resetPassword });
+      setResetPassword("");
+      setResettingUserId("");
+      setNotice(
+        `${user.name}'s password was reset. Their existing sessions have been signed out.`
+      );
+    } catch (requestError) {
+      console.error("Password reset error:", requestError);
+      setError(requestError.response?.data?.message || "Unable to reset password.");
+    } finally {
+      setIsResetting(false);
     }
   };
 
@@ -205,13 +229,59 @@ function Users() {
                     </td>
                     <td>
                       {user.role === "user" ? (
-                        <button
-                          type="button"
-                          className="user-status-button"
-                          onClick={() => changeUserStatus(user)}
-                        >
-                          {user.isActive ? "Deactivate" : "Reactivate"}
-                        </button>
+                        <div className="user-actions">
+                          <button
+                            type="button"
+                            className="user-status-button"
+                            onClick={() => changeUserStatus(user)}
+                          >
+                            {user.isActive ? "Deactivate" : "Reactivate"}
+                          </button>
+                          {resettingUserId === user._id ? (
+                            <form
+                              className="user-reset-form"
+                              onSubmit={(event) => resetUserPassword(event, user)}
+                            >
+                              <input
+                                aria-label={`New temporary password for ${user.name}`}
+                                type="password"
+                                value={resetPassword}
+                                onChange={(event) => setResetPassword(event.target.value)}
+                                minLength={8}
+                                maxLength={72}
+                                pattern="(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9]).{8,72}"
+                                title="Use at least 8 characters with an uppercase letter, a lowercase letter, and a number."
+                                autoComplete="new-password"
+                                required
+                              />
+                              <button type="submit" disabled={isResetting}>
+                                {isResetting ? "Resetting..." : "Set password"}
+                              </button>
+                              <button
+                                type="button"
+                                className="user-cancel-button"
+                                onClick={() => {
+                                  setResetPassword("");
+                                  setResettingUserId("");
+                                }}
+                                disabled={isResetting}
+                              >
+                                Cancel
+                              </button>
+                            </form>
+                          ) : (
+                            <button
+                              type="button"
+                              className="user-status-button"
+                              onClick={() => {
+                                setResetPassword("");
+                                setResettingUserId(user._id);
+                              }}
+                            >
+                              Reset password
+                            </button>
+                          )}
+                        </div>
                       ) : (
                         <span className="user-protected-label">Protected</span>
                       )}

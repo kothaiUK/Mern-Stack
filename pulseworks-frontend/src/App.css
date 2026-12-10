@@ -131,15 +131,6 @@
   font-size: 13px;
 }
 
-.status-dot {
-  display: inline-block;
-  width: 8px;
-  height: 8px;
-  background: #34d399;
-  border-radius: 50%;
-  margin-right: 7px;
-}
-
 .page-content {
   padding: 35px;
   max-width: 1400px;
@@ -1713,10 +1704,6 @@
 .notification-item time {
   color: var(--muted);
   font-size: 10px;
-}
-
-.status-dot.offline {
-  background: var(--danger);
 }
 
 @media (max-width: 600px) {

@@ -166,6 +166,49 @@
   font-size: 12px;
 }
 
+.user-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: flex-start;
+}
+
+.user-reset-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-width: 220px;
+}
+
+.user-reset-form input {
+  width: 100%;
+  min-width: 180px;
+  padding: 8px 9px;
+  border: 1px solid #34415d;
+  border-radius: 7px;
+  background: #0d1527;
+  color: #fff;
+}
+
+.user-reset-form button {
+  padding: 7px 9px;
+  border: 0;
+  border-radius: 7px;
+  background: #754fdb;
+  color: #fff;
+  font-size: 12px;
+}
+
+.user-reset-form button:disabled {
+  cursor: wait;
+  opacity: 0.7;
+}
+
+.user-reset-form .user-cancel-button {
+  border: 1px solid #34415d;
+  background: transparent;
+}
+
 .user-protected-label {
   color: #8993aa;
   font-size: 12px;

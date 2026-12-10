@@ -22,7 +22,6 @@ function App() {
   const [unreadNotifications, setUnreadNotifications] = useState(0);
   const [showNotifications, setShowNotifications] = useState(false);
   const [taskRefreshKey, setTaskRefreshKey] = useState(0);
-  const [realtimeStatus, setRealtimeStatus] = useState("connecting");
 
   useEffect(() => {
     const interceptorId = api.interceptors.response.use(
@@ -53,10 +52,6 @@ function App() {
       auth: { token: token || "" },
       transports: ["websocket"],
     });
-
-    socket.on("connect", () => setRealtimeStatus("connected"));
-    socket.on("connect_error", () => setRealtimeStatus("error"));
-    socket.on("disconnect", () => setRealtimeStatus("disconnected"));
 
     const addNotification = (notification, message) => {
       const item = {
@@ -189,7 +184,6 @@ function App() {
     setNotifications([]);
     setUnreadNotifications(0);
     setShowNotifications(false);
-    setRealtimeStatus("connecting");
     setAuthUser(user);
     setActivePage(user.role === "admin" ? "Dashboard" : "Tasks");
   };
@@ -321,10 +315,6 @@ function App() {
                 </div>
               )}
             </div>
-            <span
-              className={`status-dot ${realtimeStatus !== "connected" ? "offline" : ""}`}
-            ></span>
-            {realtimeStatus === "connected" ? "Live updates" : "Live updates offline"}
           </div>
         </header>
 
