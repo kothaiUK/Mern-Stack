@@ -6,7 +6,7 @@ const API_BASE_URL =
   import.meta.env.VITE_API_URL ||
   (import.meta.env.DEV
     ? "http://localhost:3000/api"
-    : "https://mern-stack-mrf3.onrender.com/api");
+    : "https://pulsework-backend-sr6z.onrender.com/api");
 
 // Save login session token
 export const setSessionToken = (token) => {
