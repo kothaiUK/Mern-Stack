@@ -27,10 +27,15 @@ const { attachRealtimeSockets } = require("./realtime/socketServer");
 
 const app = express();
 const httpServer = createServer(app);
-const allowedOrigins = (process.env.FRONTEND_ORIGINS || "http://localhost:5173")
+const configuredOrigins = (process.env.FRONTEND_ORIGINS || "http://localhost:5173")
   .split(",")
   .map((origin) => origin.trim())
   .filter(Boolean);
+const developmentOrigins =
+  process.env.NODE_ENV === "production"
+    ? []
+    : ["http://localhost:5174", "http://localhost:5175"];
+const allowedOrigins = [...new Set([...configuredOrigins, ...developmentOrigins])];
 
 app.use(
   cors({

@@ -24,10 +24,11 @@ account separate and retains that tab's login after reload. The token is
 accessible to frontend JavaScript, so protect the app against XSS and use HTTPS
 in production. API clients must send it in an `Authorization: Bearer` header.
 Public sign-up is disabled. The administrator creates and deactivates user
-accounts. Admins manage the dashboard, employees, files, and all tasks. Regular
-users see only tasks assigned to their account and can update only those tasks'
-status. Signing out revokes only the current tab's session; deactivating an
-account revokes all its sessions.
+accounts and can reset regular users' passwords. Admins manage the dashboard,
+employees, files, and all tasks. Regular users see only tasks assigned to their
+account and can update only those tasks' status. Signing out revokes only the
+current tab's session; deactivating an account or resetting its password
+revokes all its sessions.
 
 Set `JWT_SECRET` in `.env` to a unique random value of at least 32 bytes. You
 can generate one with:
@@ -37,11 +38,21 @@ node -p "require('node:crypto').randomBytes(64).toString('hex')"
 ```
 
 Set `FRONTEND_ORIGINS` to the exact frontend origin (default:
-`http://localhost:5173`). Then create the first administrator from an
-interactive terminal; the password prompt is hidden:
+`http://localhost:5173`). Development also allows Vite's fallback origin
+`http://localhost:5175`; production only allows configured origins. Then
+create the first administrator from an interactive terminal; the password
+prompt is hidden:
 
 ```sh
 npm run create-admin
+```
+
+If an administrator is locked out, reset that account from an interactive
+backend terminal. Enter the admin email and a new strong password when prompted;
+the password is hidden, and existing admin sessions are revoked:
+
+```sh
+npm run reset-admin-password
 ```
 
 Sign in through the frontend. The session expires after one hour. Login
@@ -87,6 +98,7 @@ Admin-only user endpoints are:
 - `GET /api/users?includeInactive=true` — list all accounts for administration
 - `POST /api/users` — create a regular user with `name`, `email`, and a password
 - `PATCH /api/users/:id/active` — activate or deactivate a regular account
+- `PATCH /api/users/:id/password` — set a regular account's password; existing sessions are revoked
 
 Existing tasks without an account assignment remain visible to administrators
 only. Assign a task to an active user account for that user to work on it.

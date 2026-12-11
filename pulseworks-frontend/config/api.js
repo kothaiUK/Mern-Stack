@@ -2,25 +2,30 @@
 import axios from "axios";
 
 const TOKEN_KEY = "token";
+const API_BASE_URL =
+  import.meta.env.VITE_API_URL ||
+  (import.meta.env.DEV
+    ? "http://localhost:3000/api"
+    : "https://mern-stack-mrf3.onrender.com/api");
 
 // Save login session token
 export const setSessionToken = (token) => {
-  localStorage.setItem(TOKEN_KEY, token);
+  sessionStorage.setItem(TOKEN_KEY, token);
 };
 
 // Get saved session token
 export const getSessionToken = () => {
-  return localStorage.getItem(TOKEN_KEY);
+  return sessionStorage.getItem(TOKEN_KEY);
 };
 
 // Clear session token during logout
 export const clearSessionToken = () => {
-  localStorage.removeItem(TOKEN_KEY);
+  sessionStorage.removeItem(TOKEN_KEY);
 };
 
 // Axios API configuration
 const api = axios.create({
-  baseURL: "https://mern-stack-mrf3.onrender.com/api",
+  baseURL: API_BASE_URL,
   headers: {
     "Content-Type": "application/json",
   },
